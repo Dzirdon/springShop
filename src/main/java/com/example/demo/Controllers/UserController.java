@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.DTO.CreateUserDto;
+import com.example.demo.DTO.UserResponceDTO;
 import com.example.demo.DTO.changeRoleDTO;
 import com.example.demo.Entity.User;
 import com.example.demo.Service.UserService;
@@ -35,7 +36,7 @@ public class UserController {
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     // Этот метод будет доступен (мы настроили SecurityConfig на permitAll() для остальных запросов)
-    public List<User> getAllUsers() {
+    public List<UserResponceDTO> getAllUsers() {
         return userService.findAllUsers();
     }
 
@@ -61,7 +62,7 @@ public class UserController {
     @Operation(summary = "Получить данные пользователя по ID")
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public User getUserById(@PathVariable Long id) {
+    public UserResponceDTO getUserById(@PathVariable Long id) {
         return userService.findById(id);                
     }
 

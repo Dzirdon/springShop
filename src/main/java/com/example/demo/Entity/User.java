@@ -1,6 +1,7 @@
 package com.example.demo.Entity;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.example.demo.Enums.Role;
@@ -16,7 +17,9 @@ import lombok.*;
 @Entity
 @Table(name = "users") // "user" — зарезервированное слово в SQL, лучше "users"
 @Tag(name = "Пользователь")
-@Data
+@Getter
+@Setter
+@ToString(exclude = {"reviews"})
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -44,5 +47,8 @@ public class User {
     @JsonIgnore // Скрываем список заказов из общей схемы пользователя, чтобы не загромождать
     @OneToMany(mappedBy = "user")
     private List<Order> orders;
+    @Builder.Default // Позволяет билдеру использовать new ArrayList()
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Review> reviews = new ArrayList<>(); // Список отзывов этого
 
 }

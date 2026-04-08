@@ -2,10 +2,13 @@ package com.example.demo.Service;
 
 import java.util.List;
 
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.DTO.CreateUserDto;
+import com.example.demo.DTO.UserResponceDTO;
 import com.example.demo.DTO.changeRoleDTO;
 import com.example.demo.Entity.User;
 import com.example.demo.Enums.Role;
@@ -15,15 +18,21 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ModelMapper modelMapper;
 
 
-    public List<User> findAllUsers() {
+
+    public List<UserResponceDTO> findAllUsers() {
+            List<User> users = userRepository.findAll();
+        return users.stream()
+            .map(user->modelMapper.map(user, UserResponceDTO.class))
+            .toList();
         
-        return userRepository.findAll();
     }
 
     public User register(CreateUserDto user) {
@@ -55,9 +64,11 @@ public class UserService {
         return userRepository.save(user);
     }
 
-        public User findById(Long id) {
-        return userRepository.findById(id)
+        public UserResponceDTO findById(Long id) {
+            User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+            return modelMapper.map(user, UserResponceDTO.class);
+        
     }
 
     public void deleteUser(Long id) {

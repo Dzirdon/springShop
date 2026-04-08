@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.DTO.OrderResponseDTO;
 import com.example.demo.Entity.Order;
 import com.example.demo.Entity.User;
 import com.example.demo.Repository.UserRepository;
@@ -27,15 +28,22 @@ public class OrderController {
 
     @PostMapping("/checkout")
     @Operation(summary = "Оформить заказ из корзины")
-    public Order createOrder(Principal principal) {
+    public OrderResponseDTO createOrder(Principal principal) {
         User user = userRepository.findByUsername(principal.getName()).orElseThrow();
-        return orderService.checkout(user);
+        // Сразу конвертируем результат оформления в DTO
+        Order order = orderService.checkout(user);
+        return orderService.convertToOrderDto(order);
     }
 
     @GetMapping("/my")
     @Operation(summary = "Моя история заказов", description = "Возвращает все заказы текущего пользователя")
-    public List<Order> getMyOrders(Principal principal) {
+    public List<OrderResponseDTO> getMyOrders(Principal principal) {
         User user = userRepository.findByUsername(principal.getName()).orElseThrow();
-        return orderService.getUserOrderHistory(user);
+        List<Order> orders = orderService.getUserOrderHistory(user);
+        
+        // Превращаем список сущностей в список чистых DTO
+        return orders.stream()
+                .map(orderService::convertToOrderDto)
+                .toList();
     }
 }

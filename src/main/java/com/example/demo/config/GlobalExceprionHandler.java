@@ -18,7 +18,6 @@ public class GlobalExceprionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        // Собираем все ошибки валидации в один объект
         var errors = ex.getBindingResult().getFieldErrors().stream()
                 .collect(java.util.stream.Collectors.toMap(
                     error -> error.getField(), 

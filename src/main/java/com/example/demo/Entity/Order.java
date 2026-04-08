@@ -9,8 +9,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 @Entity
 @Table(name = "orders")
-@Data
+@Getter // Заменили @Data
+@Setter // Заменили @Data
 @Builder
+@ToString(exclude = "items") // Важно!
 @NoArgsConstructor
 @AllArgsConstructor
 public class Order {
